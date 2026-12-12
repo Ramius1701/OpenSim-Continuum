@@ -1,16 +1,11 @@
 # Donor feature audit and integration disposition
 
 <!-- continuum-current-status:begin -->
-> Project checkpoint — 2026-11-19: selected Tranquillity stable-release ports,
-> including native AIS and server-side baking, are implemented in this source
-> snapshot. Release and automated suites passed. Your OpenSim
-> submissions #75–77 are adapted while preserving native Continuum protections.
-> See the [current Tranquillity ledger](tranquillity-release-review.md),
-> [baking configuration](server-side-baking.md) and
-> [test handoff](donor-feature-test-handoff.md). Live acceptance remains separate
-> from publication; AIS/baking stay off by default. lickx, Mobius and the selected
-> WhiteCore ports/native workflows retain their earlier source-complete status.
-> Earlier dated checkpoints below are historical, not the current source backlog.
+> Current refresh — 2026-12-12: OpenSim master `55a3d905e494` is merged locally
+> (79 commits), Tranquillity v1.1.3 baking hotfixes are adapted, and the maintained
+> build/addon/test/tool baseline is .NET 10. See [refresh evidence](donor-refresh-2026-12-12.md).
+> AIS/server baking remain opt-in. Live-grid acceptance and deployment are pending.
+> Earlier dated checkpoints are historical.
 <!-- continuum-current-status:end -->
 
 Date: 2026-08-01  

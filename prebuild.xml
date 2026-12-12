@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <Prebuild version="1.10" xmlns="http://dnpb.sourceforge.net/schemas/prebuild-1.10.xsd">
   <!-- <Solution activeConfig="Debug" name="OpenSim" path="./" version="0.5.0-$Rev$" forceFrameworkVersion="v4_6"> -->
-  <Solution activeConfig="Release" name="OpenSim" path="./" version="0.5.0-$Rev$" frameworkVersion="net8_0">
+  <Solution activeConfig="Release" name="OpenSim" path="./" version="0.5.0-$Rev$" frameworkVersion="net10_0">
   <Configuration name="Debug" >
       <Options>
         <CompilerDefines>TRACE</CompilerDefines>
@@ -1671,6 +1671,7 @@
       <ReferencePath>../../../../bin/</ReferencePath>
       <Reference name="OpenMetaverse" path="../../../../bin/"/>
       <Reference name="OpenMetaverseTypes" path="../../../../bin/"/>
+      <Reference name="OpenMetaverse.StructuredData" path="../../../../bin/"/>
       <Reference name="Nini" path="../../../../bin/"/>
 
       <Reference name="OpenSim.Framework"/>
@@ -1688,6 +1689,42 @@
         </Match>
       </Files>
     </Project>
+
+<Project name="OpenSim.Region.PhysicsModule.PhysX" path="OpenSim/Region/PhysicsModules/PhysX" type="Library">
+  <Configuration name="Debug">
+    <Options>
+      <OutputPath>../../../../bin/</OutputPath>
+      <AllowUnsafe>true</AllowUnsafe>
+    </Options>
+  </Configuration>
+  <Configuration name="Release">
+    <Options>
+      <OutputPath>../../../../bin/</OutputPath>
+      <AllowUnsafe>true</AllowUnsafe>
+    </Options>
+  </Configuration>
+
+  <ReferencePath>../../../../bin/</ReferencePath>
+  <Reference name="OpenMetaverse" />
+  <Reference name="OpenMetaverseTypes" />
+  <Reference name="OpenMetaverse.StructuredData" />
+  <Reference name="Nini" />
+
+  <Reference name="OpenSim.Framework"/>
+  <Reference name="OpenSim.Framework.Console"/>
+  <Reference name="OpenSim.Region.Framework"/>
+  <Reference name="OpenSim.Region.PhysicsModules.SharedBase"/>
+  <Reference name="Mono.Addins" />
+  <Reference name="MagicPhysX.dll" />
+  <Reference name="log4net" />
+
+  <Files>
+    <Match pattern="*.cs" recurse="true">
+      <Exclude name="obj" pattern="obj"/>
+      <Exclude name="Tests" pattern="Tests"/>
+   </Match>
+  </Files>
+</Project>
 
     <Project name="OpenSim.Region.PhysicsModule.ubOdeMeshing" path="OpenSim/Region/PhysicsModules/ubOdeMeshing" type="Library">
       <Configuration name="Debug">
@@ -2024,6 +2061,12 @@
       <Reference name="OpenSim.Services.Interfaces"/>
       <Reference name="System.Drawing.Common"/>
 
+      <Files>
+        <Match pattern="*.cs" recurse="true">
+          <Exclude name="obj" pattern="obj"/>
+          <Exclude name="Tests" pattern="Tests"/>
+        </Match>
+      </Files>
 </Project>
    
     
@@ -2948,6 +2991,7 @@
       <Reference name="OpenSim.Region.ScriptEngine.Shared.Api.Runtime"/>
       <Reference name="OpenSim.Region.ScriptEngine.Shared.Instance"/>
       <Reference name="OpenSim.Region.ScriptEngine.XEngine"/>
+      <Reference name="OpenSim.Region.ScriptEngine.YEngine"/>
       <Reference name="OpenSim.Services.Interfaces"/>
       <Reference name="OpenSim.Tests.Common"/>
       <Reference name="log4net"/>
@@ -2971,6 +3015,9 @@
          <Exclude name="obj" pattern="obj"/>
         </Match>
         <Match path="XEngine/Tests" pattern="*.cs" recurse="true">
+         <Exclude name="obj" pattern="obj"/>
+        </Match>
+        <Match path="YEngine/Tests" pattern="*.cs" recurse="true">
          <Exclude name="obj" pattern="obj"/>
         </Match>
       </Files>

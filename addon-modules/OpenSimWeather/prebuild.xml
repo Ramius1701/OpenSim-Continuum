@@ -1,4 +1,4 @@
-<Project frameworkVersion="v4_0" name="OpenSimWeather.Module" path="addon-modules/OpenSimWeather/Module" type="Library">
+<Project frameworkVersion="net10_0" name="OpenSimWeather.Module" path="addon-modules/OpenSimWeather/Module" type="Library">
 	 <Configuration name="Debug">
 	   <Options>
 		 <OutputPath>../../../bin/</OutputPath>

@@ -387,6 +387,7 @@ namespace OpenSim.Data.PGSQL
                 }
             }
         }
+
         private void SaveUUIDList(uint estateID, string table, UUID[] data)
         {
             using (NpgsqlConnection conn = new NpgsqlConnection(m_connectionString))

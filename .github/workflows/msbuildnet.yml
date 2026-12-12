@@ -1,62 +1,44 @@
-name: .msbuildnet6
+name: Continuum .NET 10
 
 on:
   push:
-    branches: [ "master" ]
-    paths:
-      - '**.cs'
+    branches: [development, 'codex/**']
+  pull_request:
+    branches: [development]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
-    if: github.repository == 'opensim/opensim'
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-    - uses: actions/checkout@v4
-    - name: shortsha
-      id: vars
-      run: echo "::set-output name=sha_short::$(git rev-parse --short HEAD)"   
-    - name: preBuild
-      run: bash ${GITHUB_WORKSPACE}/runprebuild.sh
-
-    - name: Setup dotnet
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: '8.0.x'
-    - name: Build
-      id: build
-      run: dotnet build --configuration Release OpenSim.sln
-
-    - name: release
-      if: success()
-      run: zip -r LastDotNetBuild.zip bin ThirdPartyLicenses README.md CONTRIBUTORS.txt LICENSE.txt 
-    - uses: softprops/action-gh-release@v1
-      if: success()
-      with:
-          tag_name: r${{ steps.vars.outputs.sha_short }}
-          name: LastDotNetAutoBuild
-          files: LastDotNetBuild.zip
-
-    - name: report push to irc if from main OpenSim repository
-      if: github.event_name == 'push' && github.repository_owner == 'opensim'
-      uses: rectalogic/notify-irc@v1
-      with:
-        channel: "#opensim-dev"
-        server: "irc.libera.chat"
-        nickname: osgithub
-        message: |
-          ${{ github.actor }} pushed to ${{ github.repository }}
-          ${{ join(github.event.commits.*.message, '\n') }}
-          dotnet compile: ${{ steps.build.conclusion }}
-
-    - name: manual report to irc if from main OpenSim repository
-      if: github.event_name == 'workflow_dispatch' && github.repository_owner == 'opensim'
-      uses: rectalogic/notify-irc@v1
-      with:
-        channel: "#opensim-dev"
-        server: "irc.libera.chat"
-        nickname: osgithub
-        message: |
-          ${{ github.repository }}
-          dotnet compile: ${{ steps.build.conclusion }}
+      - uses: actions/checkout@v4
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Generate .NET 10 projects
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp bin/System.Drawing.Common.dll.win bin/System.Drawing.Common.dll
+          else
+            cp bin/System.Drawing.Common.dll.linux bin/System.Drawing.Common.dll
+          fi
+          dotnet bin/prebuild.dll /target vs2026 /targetframework net10_0 /excludedir 'obj | bin' /file prebuild.xml
+      - name: Build
+        run: dotnet build OpenSim.sln -c Release --nologo -m:1
+      - name: Compositor regressions
+        run: dotnet test tests/Continuum.Baking.Tests/Continuum.Baking.Tests.csproj -c Release --nologo -p:BuildProjectReferences=false
+      - name: Native service regressions
+        if: runner.os == 'Windows'
+        run: dotnet test tests/Continuum.ServerSideBaking.Tests/Continuum.ServerSideBaking.Tests.csproj -c Release --nologo
+      - name: SQLite and HTTP regressions
+        if: runner.os == 'Windows'
+        run: dotnet run --project tests/Continuum.Tranquillity.Tests -c Release

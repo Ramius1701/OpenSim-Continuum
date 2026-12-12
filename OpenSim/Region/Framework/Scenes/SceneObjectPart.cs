@@ -1995,7 +1995,8 @@ namespace OpenSim.Region.Framework.Scenes
                     {
                         if (PhysActor != null)
                         {
-                            ParentGroup.Scene.RemovePhysicalPrim(1);
+                            if(PhysActor.IsPhysical)
+                                ParentGroup.Scene.RemovePhysicalPrim(1);
                             RemoveFromPhysics();
 //                            Stop();
                         }
@@ -2458,7 +2459,8 @@ namespace OpenSim.Region.Framework.Scenes
             dupe.Shape.ExtraParams = extraP;
             if(Shape.RenderMaterials is not null && Shape.RenderMaterials.overrides is not null && 
                 Shape.RenderMaterials.overrides.Length > 0)
-            {              
+            {
+                dupe.Shape.RenderMaterials ??= new Primitive.RenderMaterials();
                 dupe.Shape.RenderMaterials.overrides = new Primitive.RenderMaterials.RenderMaterialOverrideEntry[Shape.RenderMaterials.overrides.Length];
                 Shape.RenderMaterials.overrides.CopyTo(dupe.Shape.RenderMaterials.overrides,0);
             }
@@ -4905,7 +4907,7 @@ namespace OpenSim.Region.Framework.Scenes
                 Stop();
                 if (pa != null)
                 {
-                    if(wasUsingPhysics)
+                    if(wasUsingPhysics && ParentGroup.Scene.PhysicalPrims)
                         ParentGroup.Scene.RemovePhysicalPrim(1);
                     RemoveFromPhysics();
                 }
@@ -4967,7 +4969,14 @@ namespace OpenSim.Region.Framework.Scenes
         private void AddToPhysics(bool isPhysical, bool isPhantom, bool building, bool applyDynamics)
         {
             if (ParentGroup.Scene != null)
+            {
+                if(!ParentGroup.Scene.PhysicalPrims)
+                {
+                    isPhysical = false;
+                    applyDynamics = false;
+                }
                 ClampScale(isPhysical);
+            }
 
             PhysicsActor pa;
             Vector3 velocity = Velocity;

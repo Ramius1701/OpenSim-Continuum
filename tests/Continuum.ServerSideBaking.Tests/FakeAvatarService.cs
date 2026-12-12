@@ -48,8 +48,12 @@ public class FakeAvatarService : IAvatarService
         return true;
     }
 
-    public bool RemoveItems(UUID userID, string[] names)
+    public bool FailRemoveItems;
+    public bool AcknowledgeRemoveWithoutSaving;
+    public virtual bool RemoveItems(UUID userID, string[] names)
     {
+        if (FailRemoveItems) return false;
+        if (AcknowledgeRemoveWithoutSaving) return true;
         var d = Record(userID);
         foreach (var n in names) d.Remove(n);
         return true;

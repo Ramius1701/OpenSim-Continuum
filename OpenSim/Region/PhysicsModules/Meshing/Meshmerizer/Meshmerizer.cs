@@ -706,7 +706,7 @@ namespace OpenSim.Region.PhysicsModule.Meshing
             }
 
             PrimMesher.SculptMesh.SculptType sculptType;
-            switch ((OpenMetaverse.SculptType)(primShape.SculptType & 0x07))
+            switch ((OpenMetaverse.SculptType)(primShape.SculptType & 0x3f))
             {
                 case OpenMetaverse.SculptType.Cylinder:
                     sculptType = PrimMesher.SculptMesh.SculptType.cylinder;

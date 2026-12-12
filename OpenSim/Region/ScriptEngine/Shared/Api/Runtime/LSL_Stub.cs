@@ -2366,11 +2366,6 @@ namespace OpenSim.Region.ScriptEngine.Shared.ScriptBase
             m_LSL_Functions.llStopAnimation(anim);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void llSetAgentRot(LSL_Rotation rot, LSL_Integer flags)
-        {
-            m_LSL_Functions.llSetAgentRot(rot, flags);
-        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void llStartObjectAnimation(string anim)
@@ -3240,6 +3235,12 @@ namespace OpenSim.Region.ScriptEngine.Shared.ScriptBase
         public void llSetRenderMaterial(LSL_String material, LSL_Integer face)
         {
             m_LSL_Functions.llSetRenderMaterial(material, face);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void llSetAgentRot( LSL_Rotation rot, LSL_Integer flags )
+        {
+            m_LSL_Functions.llSetAgentRot( rot, flags );
         }
     }
 }

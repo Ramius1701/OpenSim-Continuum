@@ -142,8 +142,8 @@ public sealed class BakeIndex
     /// <summary>
     /// Write the index for one agent: one <c>Bake:</c>/<c>BakeHash:</c> pair per live bake plus the three scalars,
     /// in a single <see cref="IAvatarService.SetItems"/> call. Channels absent from <paramref name="bakes"/> are
-    /// left exactly as they are — a channel that stops being produced (a skirt taken off) keeps its key and its
-    /// asset, because the agent's face still points at that asset; expiry is the reaper's job (ADR-004).
+    /// left as they are here; unused channels are separately removed with confirmed readback.
+    /// Previous bake assets remain available to saved appearances and NPCs.
     /// </summary>
     public static bool Write(IAvatarService avatars, UUID agentId, IEnumerable<KeyValuePair<BakeChannel, StoredBake>> bakes,
         int cofVersion, int bakeSize, DateTime updatedUtc)
@@ -175,6 +175,13 @@ public sealed class BakeIndex
     {
         if (avatars is null) return false;
         var names = channels.SelectMany(ch => new[] { BakeKey(ch), HashKey(ch) }).ToArray();
-        return names.Length != 0 && avatars.RemoveItems(agentId, names);
+        if (names.Length == 0) return false;
+        try
+        {
+            if (!avatars.RemoveItems(agentId, names)) return false;
+            var stored = avatars.GetAvatar(agentId)?.Data;
+            return stored is not null && names.All(name => !stored.ContainsKey(name));
+        }
+        catch (Exception) { return false; }
     }
 }

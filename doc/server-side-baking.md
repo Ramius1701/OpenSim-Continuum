@@ -69,7 +69,10 @@ New textures are stored before the avatar index is written and read back. If
 the index is not confirmed, the existing appearance is restored and old assets
 are retained; newly stored unreferenced assets may remain. A partially failing
 external provider is not made transactional by this feature. Confirm provider
-behavior during acceptance. Successful replacement can remove superseded bakes.
+behavior during acceptance. Replacement and channel clearing retain old bake assets because saved appearances
+and NPC notecards may still reference them. Unused skirt/BOM channels clear only
+when wearable loading succeeds; index removal must be acknowledged and confirmed
+by readback. Failed confirmation restores the previous live texture faces.
 
 `appearance serverbake <first-name> <last-name>` requests a bake for a root agent
 and prints channel results. It differs from the existing viewer rebake command.
@@ -81,8 +84,8 @@ an explicit native resolver because OpenSim loads plugins from a shared bin.
 
 ## Provenance and validation boundary
 
-Adapted from Tranquillity release v1.1.2, `628bdc7b09`, with Continuum's existing
-.NET 8, logging, plugin discovery, CAPS and service APIs. The compositor and
+Adapted from Tranquillity releases v1.1.2 and v1.1.3 (`8f11d59e5f`), with
+Continuum logging, plugin discovery, CAPS and service APIs, now on .NET 10. The compositor and
 viewer data notices remain alongside the source; additional licence texts are
 under ThirdParty/AppearanceBaking. Its namespace retains the donor name for
 resource compatibility. No replacement script or physics engine is required.

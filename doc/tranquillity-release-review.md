@@ -1,5 +1,12 @@
 # Tranquillity release review
 
+> Current refresh — 2026-12-12: OpenSim master `55a3d905e494` is merged locally
+> (79 commits), Tranquillity v1.1.3 baking hotfixes are adapted, and the maintained
+> build/addon/test/tool baseline is .NET 10. See [refresh evidence](donor-refresh-2026-12-12.md).
+> AIS/server baking remain opt-in. Live-grid acceptance and deployment are pending.
+> Earlier dated checkpoints are historical.
+
+
 Donor: release/v1.1.2 at `628bdc7b09c701657693dd2d8cdc2be328f66dcb`.
 Develop reference: `1f93669fc8ae8f77e666656d3338acd5fe855b6c`.
 Comparison baseline: official OpenSim `9d00a55552` and published Continuum

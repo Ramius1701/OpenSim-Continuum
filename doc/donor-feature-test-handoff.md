@@ -1,16 +1,11 @@
 # Donor feature testing handoff
 
 <!-- continuum-current-status:begin -->
-> Project checkpoint — 2026-11-19: selected Tranquillity stable-release ports,
-> including native AIS and server-side baking, are implemented in this source
-> snapshot. Release and automated suites passed. Your OpenSim
-> submissions #75–77 are adapted while preserving native Continuum protections.
-> See the [current Tranquillity ledger](tranquillity-release-review.md),
-> [baking configuration](server-side-baking.md) and
-> [test handoff](donor-feature-test-handoff.md). Live acceptance remains separate
-> from publication; AIS/baking stay off by default. lickx, Mobius and the selected
-> WhiteCore ports/native workflows retain their earlier source-complete status.
-> Earlier dated checkpoints below are historical, not the current source backlog.
+> Current refresh — 2026-12-12: OpenSim master `55a3d905e494` is merged locally
+> (79 commits), Tranquillity v1.1.3 baking hotfixes are adapted, and the maintained
+> build/addon/test/tool baseline is .NET 10. See [refresh evidence](donor-refresh-2026-12-12.md).
+> AIS/server baking remain opt-in. Live-grid acceptance and deployment are pending.
+> Earlier dated checkpoints are historical.
 <!-- continuum-current-status:end -->
 
 Date: 2026-08-01
@@ -1348,3 +1343,30 @@ batch notes as the current source backlog. Configuration: server-side-baking.md.
 The final Release build and automated suites are source evidence only. No live
 configuration/database, deployment, user upload, payment or viewer session was
 changed by this closeout.
+
+## .NET 10 and December upstream refresh acceptance — 2026-12-12
+
+Automated source/build results are in [the refresh record](donor-refresh-2026-12-12.md).
+Run these checks on a disposable grid before upgrading a production instance:
+
+- [ ] Install .NET 10 runtime/SDK as appropriate, preserve settings and back up
+  grid databases/assets; start ROBUST and a region, verify login, logout/relogin,
+  region crossing and inventory upload/use. Confirm executable runtime files select .NET 10.
+- [ ] With baking enabled, wear/remove a skirt and Universal/BOM attachments;
+  unused slots must reset, survive relog and render in Firestorm. Broken or missing
+  wearables must not clear working slots. Previously saved appearances/NPC
+  notecards must still load their old bake textures after rebakes.
+- [ ] Test the actual avatar provider's failed/false-acknowledged index writes and
+  removals. Previous live faces must be restored on failed confirmation. This is
+  not a cross-service transaction; inspect partially failing provider recovery.
+- [ ] Restore older Flotsam cache entries, keyframed objects and saved YEngine
+  script state; verify safe migration/restart without enabling BinaryFormatter.
+- [ ] Exercise upstream task-inventory caps with owner/non-owner and stale
+  sessions, PostgreSQL inventory quoting if used, llSetAgentRot root/child-agent
+  handling, linked-prim movement, terrain, group-owned permissions and physics
+  state transitions. Optional PhysX is not enabled by this merge; validate it
+  separately if selecting it. Check DreamStorm water with supported viewers.
+- [ ] Exercise resident/admin WebUI workflows and Firestorm virtual-currency Buy
+  after deploying .NET 10. Credits are not evidence of real-money payments.
+
+No live-grid acceptance or deployment is claimed by the automated checks.

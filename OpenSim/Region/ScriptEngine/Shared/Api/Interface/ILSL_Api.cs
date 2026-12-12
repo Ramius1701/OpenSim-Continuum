@@ -445,7 +445,6 @@ namespace OpenSim.Region.ScriptEngine.Shared.Api.Interfaces
          LSL_Float llSqrt(double f);
               void llStartAnimation(string anim);
               void llStopAnimation(string anim);
-              void llSetAgentRot(LSL_Rotation rot, LSL_Integer flags);
               void llStartObjectAnimation(string anim);
               void llStopObjectAnimation(string anim);
           LSL_List llGetObjectAnimationNames();
@@ -595,6 +594,6 @@ namespace OpenSim.Region.ScriptEngine.Shared.Api.Interfaces
         LSL_Integer llIsLinkGLTFMaterial(LSL_Integer linknum, LSL_Integer face);
          LSL_Vector llWorldPosToHUD(LSL_Vector WorldPosition);
                void llSetRenderMaterial(LSL_String material, LSL_Integer face);
-
+               void llSetAgentRot( LSL_Rotation rot, LSL_Integer flags );
     }
 }

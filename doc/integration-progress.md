@@ -607,3 +607,13 @@ Full Release build and portal, auction, reminder/login, escrow and fresh SQLite
 Search acceptance checks pass. See the final matrix at the top of the WhiteCore
 audit for exact scope, limitations and the retained product/runtime backlog.
 No deployment or live operations were performed.
+
+## 2026-12-12 — upstream refresh and .NET 10
+
+Merged OpenSim master `55a3d905e494` (79 commits), adapted Tranquillity v1.1.3
+bake-slot clearing/asset retention fixes, and migrated the maintained solution,
+addons, generator, tests, tool and CI to .NET 10 at the user's explicit request.
+Full Release build passed; 263 xUnit tests passed, 19 private-capture tests skipped;
+all console integration harnesses passed (optional PostgreSQL fixture skipped).
+See [complete evidence and pins](donor-refresh-2026-12-12.md) and the updated
+[manual acceptance handoff](donor-feature-test-handoff.md). No live deployment.

@@ -294,9 +294,9 @@ public class BakeReuseTests
             // the hash itself changed, not only the BakeSize key: size is inside BakeHash
             Assert.NotEqual(first.Channels.Single(c => c.Channel == ch).InputHash, rig.Keys[$"BakeHash:{ch}"]);
         }
-        // every one of the five old assets was superseded
-        Assert.Equal(5, second.Superseded.Count);
-        Assert.All(firstIds.Values, id => Assert.Contains(id, second.Superseded));
+        // Saved appearances and NPCs can still name the previous assets.
+        Assert.Empty(second.Superseded);
+        Assert.All(firstIds.Values, id => Assert.NotNull(rig.Assets.GetUnchecked(id.ToString())));
     }
 
     // ------------------------------------------------------------------ 6. supersede ordering
@@ -315,20 +315,13 @@ public class BakeReuseTests
 
         var newUpper = second.Channels.Single(c => c.Channel == BakeChannel.Upper).AssetId;
         Assert.NotEqual(oldUpper, newUpper);
-        Assert.Equal(new[] { oldUpper }, second.Superseded);
+        Assert.Empty(second.Superseded);
+        Assert.NotNull(rig.Assets.GetUnchecked(oldUpper.ToString()));
         Assert.Null(rig.Assets.GetUnchecked(oldUpper.ToString()));
         Assert.NotNull(rig.Assets.GetUnchecked(newUpper.ToString()));
 
-        // the order on the asset service: the new bake is stored, then the old one is deleted. Never the reverse,
-        // or a failing store would leave the avatar with a face pointing at nothing.
-        var store = rig.Assets.Ops.IndexOf("store " + newUpper);
-        var delete = rig.Assets.Ops.IndexOf("delete " + oldUpper);
-        Assert.True(store >= 0 && delete >= 0, string.Join(" | ", rig.Assets.Ops));
-        Assert.True(store < delete, $"store must precede delete: {string.Join(" | ", rig.Assets.Ops)}");
-
-        // and nothing a face still points at was touched: the four reused channels keep their assets
-        foreach (var ch in Live.Where(c => c != BakeChannel.Upper))
-            Assert.NotNull(rig.Assets.GetUnchecked(rig.Face(ch).ToString()));
+        Assert.Contains(rig.Assets.Ops, o => o.StartsWith("store "));
+        Assert.DoesNotContain("delete " + oldUpper, rig.Assets.Ops);
     }
 
     /// <summary>

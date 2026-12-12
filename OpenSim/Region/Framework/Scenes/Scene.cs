@@ -98,6 +98,8 @@ namespace OpenSim.Region.Framework.Scenes
         /// If false then physical objects are disabled, though collisions will continue as normal.
         /// </summary>
 
+        bool m_PhysicsEnabledOption = true;
+
         public bool PhysicsEnabled
         {
             get
@@ -107,7 +109,7 @@ namespace OpenSim.Region.Framework.Scenes
 
             set
             {
-                m_physicsEnabled = value;
+                m_physicsEnabled = value && m_PhysicsEnabledOption;
 
                 if (PhysicsScene is IPhysicsParameters parameters)
                 {
@@ -933,7 +935,7 @@ namespace OpenSim.Region.Framework.Scenes
             // better in the future.
             m_scripts_enabled = !RegionInfo.RegionSettings.DisableScripts;
 
-            PhysicsEnabled = !RegionInfo.RegionSettings.DisablePhysics;
+            m_PhysicsEnabledOption = !RegionInfo.RegionSettings.DisablePhysics;
 
             m_simulatorVersion = simulatorVersion + " (" + Util.RuntimeInformationStr + ")";
 
@@ -1235,7 +1237,7 @@ namespace OpenSim.Region.Framework.Scenes
 
             PhysicalPrims = true;
             CollidablePrims = true;
-            PhysicsEnabled = true;
+            m_PhysicsEnabledOption = true;
 
             AllowAvatarCrossing = true;
 
@@ -4097,6 +4099,7 @@ namespace OpenSim.Region.Framework.Scenes
             }
 
             ScenePresence sp;
+            bool closeEarlierSession = false;
 
             lock (m_removeClientLock)
             {
@@ -4105,6 +4108,19 @@ namespace OpenSim.Region.Framework.Scenes
                 // We need to ensure that we are not already removing the scene presence before we ask it not to be
                 // closed.
                 if (sp is not null && !sp.IsDeleted && sp.IsChildAgent &&
+                    (sp.LifecycleState == ScenePresenceState.Running || sp.LifecycleState == ScenePresenceState.PreRemove) &&
+                    sp.ControllingClient is not null && sp.ControllingClient.SessionId.NotEqual(acd.SessionID))
+                {
+                    // A child agent of an earlier session: a logout from a neighbour and a login here a moment later,
+                    // before the old region's close of its child agents arrived. Its client belongs to the old session
+                    // and circuit. Reused, it would be closed by the new session's UseCircuitCode
+                    // (LLUDPServer.AddClient), and that close removes the circuit registered below with it; the old
+                    // region's close could also remove it while this login uses it. Claim the close here, as CloseAgent
+                    // does, and close it below before the new circuit is registered.
+                    sp.LifecycleState = ScenePresenceState.Removing;
+                    closeEarlierSession = true;
+                }
+                else if (sp is not null && !sp.IsDeleted && sp.IsChildAgent &&
                     (sp.LifecycleState == ScenePresenceState.Running || sp.LifecycleState == ScenePresenceState.PreRemove))
                 {
                     m_log.Debug($"[SCENE]: Reusing existing child scene presence for {sp.Name}, state {sp.LifecycleState} in {Name}");
@@ -4138,6 +4154,17 @@ namespace OpenSim.Region.Framework.Scenes
                         m_log.Debug($"[SCENE]: Set DoNotCloseAfterTeleport for child scene presence {sp.Name} in {Name} because this region will attempt end-of-teleport close from a previous close.");
                     }
                 }
+            }
+
+            if (closeEarlierSession)
+            {
+                m_log.InfoFormat(
+                    "[SCENE]: Closing the child agent of an earlier session of {0} {1} in {2} for a new connection",
+                    sp.Name, sp.UUID, Name);
+
+                // a child agent: the connection-closed handlers do not log the user out
+                sp.ControllingClient.Close(true, true);
+                sp = null;
             }
 
             // Need to poll here in case we are currently deleting an sp.  Letting threads run over each other will
@@ -4729,29 +4756,19 @@ Label_GroupsDone:
         /// <returns>true if we handled it.</returns>
         public virtual bool IncomingUpdateChildAgent(AgentPosition cAgentData)
         {
-//            m_log.DebugFormat(
-//                "[SCENE PRESENCE]: IncomingChildAgentDataUpdate POSITION for {0} in {1}, position {2}",
-//                cAgentData.AgentID, Name, cAgentData.Position);
+            //m_log.DebugFormat(
+            //    "[SCENE PRESENCE]: IncomingChildAgentDataUpdate POSITION for {0} in {1}, position {2}",
+            //    cAgentData.AgentID, Name, cAgentData.Position);
 
-            ScenePresence childAgentUpdate = GetScenePresence(cAgentData.AgentID);
-            if (childAgentUpdate is not null)
+            if (TryGetSceneChildPresence(cAgentData.AgentID, out ScenePresence targetChild))
             {
-//                if (childAgentUpdate.ControllingClient.SessionId != cAgentData.SessionID)
-//                    // Only warn for now
-//                    m_log.WarnFormat("[SCENE]: Attempt at updating position of agent {0} with invalid session id {1}. Neighbor running older version?",
-//                        childAgentUpdate.UUID, cAgentData.SessionID);
-
-                // I can't imagine *yet* why we would get an update if the agent is a root agent..
-                // however to avoid a race condition crossing borders..
-                if (childAgentUpdate.IsChildAgent)
+                if (targetChild.ControllingClient.SessionId.Equals(cAgentData.SessionID))
                 {
-                    //Send Data to ScenePresence
-                    childAgentUpdate.UpdateChildAgent(cAgentData);
-                    // Not Implemented:
-                    //TODO: Do we need to pass the message on to one of our neighbors?
+                    targetChild.UpdateChildAgent(cAgentData);
+                    return true;
                 }
-
-                return true;
+                else
+                    m_log.Warn($"[SCENE]: Ignoring a child position update for agent {targetChild.UUID} in {Name} due to SessionID mismatch");
             }
 
             return false;
@@ -5299,6 +5316,13 @@ Label_GroupsDone:
         {
             return m_sceneGraph.TryGetSceneRootPresence(agentID, out presence);
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool TryGetSceneChildPresence(UUID agentID, out ScenePresence presence)
+        {
+            return m_sceneGraph.TryGetSceneChildPresence(agentID, out presence);
+        }
+
         /// <summary>
         /// Request the scene presence by name.
         /// </summary>

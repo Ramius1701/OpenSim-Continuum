@@ -268,7 +268,7 @@ public class ServerSideBakingModule : ISharedRegionModule, IServerSideBaker
         // Record the bake before sending: SendAppearanceToAgentNF asks IServerSideBakingRegion for the version,
         // and an appearance sent before the record would go out without its AppearanceData block. RecordBake
         // ignores the call on a flag-off region, which is what keeps a console bake there off the wire.
-        if (live && !closed)
+        if ((live || outcome.Count(ChannelStatus.Cleared) > 0) && !closed)
         {
             region?.RecordBake(sp.UUID, cofVersion);
             // The baseline for the next body-part check is what a bake actually succeeded from, never what one
@@ -285,7 +285,7 @@ public class ServerSideBakingModule : ISharedRegionModule, IServerSideBaker
         // save would do is destroy this bake's index, because AvatarService.SetAvatar deletes every row for the
         // agent before rewriting those keys (AvatarService.cs:93). The bake index written above IS the
         // persistence of the baked faces.
-        if (live && !closed)
+        if ((live || outcome.Count(ChannelStatus.Cleared) > 0) && !closed)
         {
             sp.SendAppearanceToAllOtherAgents();
             sp.SendAppearanceToAgent(sp);

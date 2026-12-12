@@ -21,7 +21,7 @@ get or update source from git
 ## Requirements
   To building under Windows, the following is required:
 
-  * [dotnet 8.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+  * [dotnet 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
 optionally also
 
@@ -46,7 +46,7 @@ Now just run `OpenSim.exe` from the `bin` folder, and set up the region.
 
 ## Requirements
 
- * [dotnet 8.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+ * [dotnet 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
  * libgdiplus 
  
  if you have mono 6.x complete, you already have libgdiplus, otherwise you need to install it
@@ -97,3 +97,31 @@ and copy the `GridCommon.ini.example` file to `GridCommon.ini` inside the `bin/c
 
 * http://opensimulator.org/wiki/Build_Instructions
 * http://opensimulator.org/wiki/Configuration
+
+## Continuum .NET 10 baseline
+
+Continuum's maintained applications, addons, migration tool and regression
+projects target net10.0. Install the .NET 10 SDK for builds and the .NET 10
+runtime on deployment hosts. global.json selects a stable .NET 10 SDK and permits
+newer .NET 10 feature bands; a newer major SDK is not selected implicitly.
+
+The standard runprebuild.bat and runprebuild.sh commands now generate .NET 10
+projects using the VS 2026 target. The runprebuildnet10 aliases do the same.
+The bundled generator and its rebuild project also target .NET 10; rebuilding
+it does not require running the historical .NET 6 bootstrap.
+
+For a manual Windows build, copy bin/System.Drawing.Common.dll.win to
+bin/System.Drawing.Common.dll before running the generator, so it can resolve
+that assembly while generating project references. The shell build uses the
+provided .linux variant. Do not enable BinaryFormatter: current master uses
+bounded/typed legacy-data decoders instead.
+
+```powershell
+dotnet bin/prebuild.dll /target vs2026 /targetframework net10_0 /excludedir "obj | bin" /file prebuild.xml
+dotnet build OpenSim.sln -c Release
+```
+
+Rebuilding the generator from source uses Prebuild/src/Prebuild.csproj. Generated
+OpenSim/Robust runtime configurations must name Microsoft.NETCore.App 10.0.0;
+changing a deployment's old JSON file alone is not the migration. Deploy the
+matching built assemblies and native runtimes together after acceptance.

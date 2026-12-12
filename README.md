@@ -16,7 +16,7 @@ The clean donor-integration baseline is OpenSim Dev commit `247b9182c1ca0f11743d
 
 ## Project status — operational beta-test candidate
 
-- Target runtime: .NET 8
+- Target runtime: .NET 10
 - Required deployment targets: Windows standalone with SQLite; Windows grid mode
   with Robust using MySQL/MariaDB or PostgreSQL
 - Original baseline build: successful with four known CS9193 compiler warnings

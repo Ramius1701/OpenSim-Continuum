@@ -1278,7 +1278,7 @@ namespace OpenSim.Region.CoreModules.World.Permissions
             if (sp.IsGod)
                 return true;
 
-            if (IsFriendWithPerms(sog.UUID, sog.OwnerID))
+            if (IsFriendWithPerms(sp.UUID, sog.OwnerID))
                 return true;
 
             if (sog.GroupID.IsNotZero())
@@ -2033,6 +2033,9 @@ namespace OpenSim.Region.CoreModules.World.Permissions
             // Estate override
             if (GenericEstatePermission(userID))
                 return true;
+
+            if (m_scene.RegionInfo.RegionSettings.BlockTerraform)
+                return false;
 
             float X = position.X;
             float Y = position.Y;
